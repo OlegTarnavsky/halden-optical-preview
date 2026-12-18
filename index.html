@@ -757,17 +757,8 @@ window.addEventListener('scroll',sc,{passive:true});sc();render();window.haldenC
 var $=function(q){return document.querySelector(q)},$$=function(q){return Array.prototype.slice.call(document.querySelectorAll(q))};
 var home=$('#home'),cat=$('#catalog'),prod=$('#product'),ship=$('#shipping'),kon=$('#contact'),up=$('#up'),dr=$('#drawer');
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var cur=window.scrollY,tgt=cur,raf=0;
-function maxY(){return Math.max(0,document.documentElement.scrollHeight-window.innerHeight)}
-function tick(){cur+=(tgt-cur)*.13;var done=Math.abs(tgt-cur)<.5;if(done)cur=tgt;window.scrollTo({top:cur,behavior:'instant'});raf=done?0:requestAnimationFrame(tick)}
-function glide(y){if(reduce){window.scrollTo({top:y,behavior:'smooth'});return}if(!raf)cur=window.scrollY;tgt=Math.max(0,Math.min(maxY(),y));if(!raf)raf=requestAnimationFrame(tick)}
-if(!reduce){window.addEventListener('wheel',function(e){
- if(e.ctrlKey||e.defaultPrevented||(dr&&dr.classList.contains('open'))||document.body.classList.contains('mopen')||document.body.classList.contains('lbopen')||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
- e.preventDefault();if(!raf){cur=window.scrollY;tgt=cur}
- tgt=Math.max(0,Math.min(maxY(),tgt+e.deltaY*(e.deltaMode===1?32:1)));if(!raf)raf=requestAnimationFrame(tick)},{passive:false})}
-window.addEventListener('scroll',function(){if(!raf){cur=tgt=window.scrollY}up.classList.toggle('show',window.scrollY>700)},{passive:true});
-up.addEventListener('click',function(){glide(0)});
-document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a&&raf){cancelAnimationFrame(raf);raf=0}},true);
+window.addEventListener('scroll',function(){up.classList.toggle('show',window.scrollY>700)},{passive:true});
+up.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
 /* router */
 var first=true;
 
@@ -847,7 +838,7 @@ function route(){
  var h=location.hash.slice(1),isC=h==='catalog',isP=/^product-\d+$/.test(h),pg=VP.indexOf(h)>-1,was=!cat.hidden||!prod.hidden||VP.some(function(k){return !pgs[k].hidden});
  if(dr&&dr.classList.contains('open')){$('#cx').click()}
  cat.hidden=!isC;prod.hidden=!isP;VP.forEach(function(k){pgs[k].hidden=h!==k});home.hidden=isC||isP||pg;
- if(isP){pdpRender(h.slice(8))}cancelAnimationFrame(raf);raf=0;
+ if(isP){pdpRender(h.slice(8))}
  if(h==='checkout')ckRender();
  Array.prototype.forEach.call(document.querySelectorAll('.l a,.mn a'),function(a){var hh=a.getAttribute('href');a.toggleAttribute('aria-current',hh==='#catalog'?(isC||isP):hh==='#home'?!(isC||isP||pg):hh==='#about'?h==='about':false)});
  document.title=pg?TT[h]+' — Halden Optical':isC?'Shop — Halden Optical':isP?($('#pname').textContent||'Product')+' — Halden Optical':'Halden — Optical';
